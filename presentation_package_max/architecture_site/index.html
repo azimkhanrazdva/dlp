@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureMail AI-DLP Architecture</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Bachelor Diploma Architecture View</p>
+        <h1>SecureMail AI-DLP</h1>
+        <p class="hero-subtitle">
+          Integrated AI-based leakage detection platform for electronic communications,
+          administrative governance, and Windows endpoint monitoring.
+        </p>
+      </div>
+      <div class="hero-card">
+        <p class="hero-card-title">System Goal</p>
+        <p>
+          Detect confidential data leakage across messages, files, images, archives,
+          clipboard, USB, and endpoint events while preserving privacy-aware access
+          control and incident response.
+        </p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="overview-card">
+        <div class="section-title-row">
+          <div>
+            <p class="section-kicker">Section 01</p>
+            <h2>High-Level Architecture</h2>
+          </div>
+          <div class="legend">
+            <span class="legend-pill actors">Actors</span>
+            <span class="legend-pill platform">Platform</span>
+            <span class="legend-pill intelligence">AI Core</span>
+            <span class="legend-pill governance">Governance</span>
+            <span class="legend-pill storage">Storage</span>
+          </div>
+        </div>
+
+        <div class="architecture-board">
+          <div class="external-zone">
+            <div class="zone-label">External systems</div>
+            <div class="external-grid">
+              <article class="arch-block small platform-soft">
+                <h3>Corporate Communications</h3>
+                <p>Emails, attachments, screenshots, text messages, exported tables, archives</p>
+              </article>
+              <article class="arch-block small platform-soft">
+                <h3>Endpoint Signals</h3>
+                <p>USB events, clipboard activity, filesystem changes, process context</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="platform-shell">
+            <div class="zone-label">SecureMail AI-DLP Platform</div>
+
+            <div class="board-grid">
+              <article class="arch-block actors-col">
+                <span class="block-type">Input Actors</span>
+                <h3>Users / Administrators</h3>
+                <p>Employees communicate through the web interface, while security analysts monitor incidents and governance actions.</p>
+              </article>
+
+              <article class="arch-block platform-col">
+                <span class="block-type">Access Layer</span>
+                <h3>Web Platform</h3>
+                <p>Flask-based communication environment with mailbox, admin panel, privacy-aware review, account management, and audit workflows.</p>
+              </article>
+
+              <article class="arch-block platform-col">
+                <span class="block-type">Endpoint Layer</span>
+                <h3>Windows Control Center</h3>
+                <p>Desktop application used to configure the endpoint, enroll the agent, manage Windows service mode, and inspect local events.</p>
+              </article>
+
+              <article class="arch-block platform-col wide">
+                <span class="block-type">Preprocessing Layer</span>
+                <h3>Content Extraction Layer</h3>
+                <p>Normalizes message text, extracts document content, parses spreadsheets, inspects archives, and applies OCR to image-like sources.</p>
+              </article>
+
+              <article class="arch-block platform-col wide">
+                <span class="block-type">Endpoint Collection</span>
+                <h3>Endpoint Agent</h3>
+                <p>Runs in the background and monitors clipboard, USB, filesystem, and process context. Sends signed events to the platform and supports policy-driven response.</p>
+              </article>
+
+              <article class="arch-block intelligence-col">
+                <span class="block-type">Analytical Core</span>
+                <h3>AI-DLP Core</h3>
+                <p>Combines multilingual BERT classification, specialist secret detection, OCR-aware heuristics, and deterministic rules to assign severity levels.</p>
+              </article>
+
+              <article class="arch-block governance-col">
+                <span class="block-type">Decision Layer</span>
+                <h3>Policy &amp; Governance</h3>
+                <p>Transforms AI findings into actions: allow, restrict, block, create incident, request approval, or automatically lock an account on critical leakage.</p>
+              </article>
+
+              <article class="arch-block governance-col">
+                <span class="block-type">Service Layer</span>
+                <h3>Backend API</h3>
+                <p>REST API for communication workflows, agent enrollment, heartbeat, inspection, devices, accounts, access requests, and administrative actions.</p>
+              </article>
+
+              <article class="arch-block storage-col">
+                <span class="block-type">Persistence</span>
+                <h3>Storage Layer</h3>
+                <p>SQLite or PostgreSQL storage for accounts, incidents, messages, audits, agents, device inventory, requests, and security policies.</p>
+              </article>
+            </div>
+
+            <div class="flow-grid">
+              <div class="flow-card">
+                <span class="flow-step">1</span>
+                <p><strong>Communication Input:</strong> users send messages and files through the web platform; endpoint activity is collected by the Windows agent.</p>
+              </div>
+              <div class="flow-card">
+                <span class="flow-step">2</span>
+                <p><strong>Data Preparation:</strong> content is normalized, extracted, and enriched before being forwarded to the AI-DLP pipeline.</p>
+              </div>
+              <div class="flow-card">
+                <span class="flow-step">3</span>
+                <p><strong>AI Analysis:</strong> the model assigns a severity class from SAFE to CRITICAL and attaches risk indicators and evidence.</p>
+              </div>
+              <div class="flow-card">
+                <span class="flow-step">4</span>
+                <p><strong>Governance Response:</strong> policy logic decides whether to allow, block, restrict, quarantine, or escalate the event as an incident.</p>
+              </div>
+              <div class="flow-card">
+                <span class="flow-step">5</span>
+                <p><strong>Audit &amp; Storage:</strong> operational records are stored persistently, while sensitive endpoint content is retained only for critical cases.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="details-grid">
+        <article class="detail-card">
+          <p class="section-kicker">Section 02</p>
+          <h2>AI Detection Logic</h2>
+          <ul>
+            <li>Transformer-based multilingual classifier for five severity classes: SAFE, LOW, MEDIUM, HIGH, CRITICAL.</li>
+            <li>Specialist auxiliary logic for credentials, database URIs, keys, banking exports, and OCR-distorted secrets.</li>
+            <li>Multimodal support for text, documents, spreadsheets, image-like samples, and archives.</li>
+            <li>Runtime consensus between semantic classification and deterministic DLP indicators.</li>
+          </ul>
+        </article>
+
+        <article class="detail-card">
+          <p class="section-kicker">Section 03</p>
+          <h2>Privacy &amp; Governance Principles</h2>
+          <ul>
+            <li>SAFE and LOW communication is not openly readable by administrators.</li>
+            <li>MEDIUM-level content requires controlled approval workflow.</li>
+            <li>HIGH and CRITICAL events are escalated to incident-response mode.</li>
+            <li>Non-critical endpoint content is not retained permanently on the server.</li>
+          </ul>
+        </article>
+
+        <article class="detail-card">
+          <p class="section-kicker">Section 04</p>
+          <h2>Implemented Components</h2>
+          <ul>
+            <li>Web platform for secure communication and administrative review.</li>
+            <li>Windows desktop application for agent setup and service management.</li>
+            <li>Endpoint agent for USB, clipboard, filesystem, and local context monitoring.</li>
+            <li>Persistent storage and audit trail for incidents, requests, devices, and governance actions.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="tech-stack-card">
+        <div>
+          <p class="section-kicker">Section 05</p>
+          <h2>Technology Stack and Practical Implementation</h2>
+        </div>
+        <div class="stack-grid">
+          <article class="stack-box">
+            <h3>AI / ML</h3>
+            <p>Python, PyTorch, Hugging Face Transformers, scikit-learn</p>
+          </article>
+          <article class="stack-box">
+            <h3>Platform</h3>
+            <p>Flask web platform, Jinja templates, administrative workflows, REST API</p>
+          </article>
+          <article class="stack-box">
+            <h3>Content Processing</h3>
+            <p>OCR, document parsing, spreadsheet extraction, archive inspection, rule-based detectors</p>
+          </article>
+          <article class="stack-box">
+            <h3>Endpoint</h3>
+            <p>Windows desktop application, background agent, service mode, signed agent requests</p>
+          </article>
+          <article class="stack-box">
+            <h3>Storage</h3>
+            <p>SQLite for local setup, PostgreSQL-ready persistence for hosted deployment</p>
+          </article>
+          <article class="stack-box">
+            <h3>Operational Security</h3>
+            <p>Governed access, auto-restriction on critical leaks, audit trail, privacy-preserving review</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

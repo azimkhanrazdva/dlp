@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page" data-page="admin-agents">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("Endpoint Control") }}</p>
+      <h1>{{ t("Endpoint Agents") }}</h1>
+      <p class="muted">Monitor registered agents, heartbeat freshness, active monitors, and endpoint ownership.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Agents") }}</span><strong id="agents-count">{{ agents|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Online") }}</span><strong id="agents-online">{{ agents|selectattr('is_online')|list|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Restricted accounts") }}</span><strong>{{ stats.accounts_restricted }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Registry") }}</p>
+        <h2>{{ t("Agent health view") }}</h2>
+      </div>
+      <button class="toolbar-button" type="button" id="refresh-agents">{{ t("Refresh") }}</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t("Agent") }}</th>
+            <th>{{ t("Owner") }}</th>
+            <th>{{ t("State") }}</th>
+            <th>{{ t("Host") }}</th>
+            <th>{{ t("Version") }}</th>
+            <th>{{ t("Last seen") }}</th>
+            <th>{{ t("Monitors") }}</th>
+            <th>{{ t("Channels") }}</th>
+            <th>{{ t("Action") }}</th>
+          </tr>
+        </thead>
+        <tbody id="agents-table">
+          {% for agent in agents %}
+          <tr>
+            <td>
+              <strong><a class="table-link" href="/admin/agents/{{ agent.agent_id }}">{{ agent.display_name }}</a></strong>
+              <div class="muted">{{ agent.agent_id }}</div>
+            </td>
+            <td>{{ agent.actor_email or "-" }}</td>
+            <td>
+              <span class="status-chip {{ 'severity-low' if agent.is_online else 'severity-medium' }}">
+                {{ "online" if agent.is_online else "offline" }}
+              </span>
+            </td>
+            <td>{{ agent.hostname or "-" }}</td>
+            <td>{{ agent.version or "-" }}</td>
+            <td>{{ agent.last_seen_at or "-" }}</td>
+            <td>{{ (agent.monitors or [])|join(", ") or "-" }}</td>
+            <td>{{ (agent.channels or [])|join(", ") or "-" }}</td>
+            <td>
+              <div class="action-row">
+                <button class="table-action" type="button" data-agent-id="{{ agent.agent_id }}" data-agent-action="rotate_key">{{ t("Rotate key") }}</button>
+                {% if agent.status == "revoked" %}
+                <button class="table-action" type="button" data-agent-id="{{ agent.agent_id }}" data-agent-action="reactivate">{{ t("Reactivate") }}</button>
+                {% else %}
+                <button class="table-action danger" type="button" data-agent-id="{{ agent.agent_id }}" data-agent-action="revoke">{{ t("Revoke") }}</button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9">{{ t("No agents registered") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div id="agent-action-result" class="empty-block" style="display:none;"></div>
+  </section>
+</main>
+{% endblock %}

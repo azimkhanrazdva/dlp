@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page" data-page="admin-agent-detail" data-agent-id="{{ agent.agent_id }}">
+  <section class="hero-strip panel agent-hero">
+    <div class="agent-hero-main">
+      <p class="section-kicker">{{ t("Endpoint Control") }}</p>
+      <h1>{{ t("Agent Detail") }}</h1>
+      <p class="muted">Detailed monitoring view for a single endpoint agent.</p>
+      <div class="agent-hero-row">
+        <span class="agent-pill {{ 'online' if agent.is_online else 'offline' }}">
+          {{ "Online" if agent.is_online else "Offline" }}
+        </span>
+        <span class="muted">Last seen {{ agent.last_seen_at or "-" }}</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Agent") }}</span><strong>{{ agent.display_name }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Owner") }}</span><strong>{{ agent.actor_email or "-" }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Audit events") }}</span><strong>{{ activity.audit_events|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Incidents") }}</span><strong>{{ activity.incidents|length }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel agent-overview">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Profile") }}</p>
+        <h2>{{ t("Agent overview") }}</h2>
+      </div>
+      <div class="action-row">
+        <a class="toolbar-button" href="/admin/agents">{{ t("Back to agents") }}</a>
+        <button class="toolbar-button" type="button" id="refresh-agent-detail">{{ t("Refresh") }}</button>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <article class="panel agent-card">
+        <h3>{{ t("Identity") }}</h3>
+        <div class="agent-kv"><span>{{ t("Agent ID") }}</span><span class="value">{{ agent.agent_id }}</span></div>
+        <div class="agent-kv"><span>{{ t("Display name") }}</span><span class="value">{{ agent.display_name }}</span></div>
+        <div class="agent-kv"><span>{{ t("Owner") }}</span><span class="value">{{ agent.actor_email or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Hostname") }}</span><span class="value">{{ agent.hostname or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Platform") }}</span><span class="value">{{ agent.platform or "-" }}</span></div>
+      </article>
+      <article class="panel agent-card">
+        <h3>{{ t("Health") }}</h3>
+        <div class="agent-kv"><span>{{ t("Status") }}</span><span class="value">{{ agent.status or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Online") }}</span><span class="value">{{ "Yes" if agent.is_online else "No" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Last seen") }}</span><span class="value">{{ agent.last_seen_at or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Version") }}</span><span class="value">{{ agent.version or "-" }}</span></div>
+      </article>
+      <article class="panel agent-card">
+        <h3>{{ t("Coverage") }}</h3>
+        <div class="agent-kv"><span>{{ t("Monitors") }}</span><span class="value">{{ (agent.monitors or [])|join(", ") or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Channels") }}</span><span class="value">{{ (agent.channels or [])|join(", ") or "-" }}</span></div>
+        <div class="agent-kv"><span>{{ t("Devices") }}</span><span class="value">{{ activity.devices|length }}</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Activity") }}</p>
+        <h2>{{ t("Recent audit events") }}</h2>
+      </div>
+    </div>
+    <div id="agent-audit-feed" class="audit-feed">
+      <div class="empty-block">Loading audit events...</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Incidents") }}</p>
+        <h2>{{ t("Related incidents") }}</h2>
+      </div>
+    </div>
+    <div id="agent-incident-feed" class="feed-grid">
+      {% if activity.incidents %}
+        {% for incident in activity.incidents %}
+        <article class="feed-card severity-{{ incident.severity|lower }}">
+          <div class="feed-card-top">
+            <strong>{{ incident.type }}</strong>
+            <span>{{ incident.severity }}</span>
+          </div>
+          <p>{{ incident.summary }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-block">No incidents linked to this agent.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Devices") }}</p>
+        <h2>{{ t("Associated devices") }}</h2>
+      </div>
+    </div>
+    <div id="agent-devices-feed" class="feed-grid">
+      {% if activity.devices %}
+        {% for device in activity.devices %}
+        <article class="feed-card severity-{{ 'critical' if device.policy == 'blocked' else 'low' }}">
+          <div class="feed-card-top">
+            <strong>{{ device.device_name }}</strong>
+            <span>{{ device.policy or "review" }}</span>
+          </div>
+          <p class="muted">{{ device.serial or device.device_key }}</p>
+          <p>{{ device.connection_state or "unknown" }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-block">No devices linked to this agent.</div>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

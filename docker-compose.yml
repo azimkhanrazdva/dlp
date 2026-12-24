@@ -1,0 +1,70 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECUREMAIL_SECRET_KEY=${SECUREMAIL_SECRET_KEY:?set it in .env}
+      - SECUREMAIL_DB_PATH=/data/securemail.db
+      - SECUREMAIL_AGENT_ENROLLMENT_KEY=${SECUREMAIL_AGENT_ENROLLMENT_KEY:?set it in .env}
+      - ENABLE_DEVICE_ENFORCEMENT=0
+      - FLASK_DEBUG=0
+      - HOST=0.0.0.0
+      - PORT=5000
+    volumes:
+      - dlp_data:/data
+      - dlp_agent_data:/app/agent_data
+      - dlp_uploads:/app/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  web-postgres:
+    build: .
+    profiles: ["postgres"]
+    ports:
+      - "5000:5000"
+    environment:
+      - SECUREMAIL_SECRET_KEY=${SECUREMAIL_SECRET_KEY:?set it in .env}
+      - SECUREMAIL_DB_PATH=postgresql://dlp:replace-with-db-password@db:5432/dlp
+      - SECUREMAIL_AGENT_ENROLLMENT_KEY=${SECUREMAIL_AGENT_ENROLLMENT_KEY:?set it in .env}
+      - ENABLE_DEVICE_ENFORCEMENT=0
+      - FLASK_DEBUG=0
+    volumes:
+      - dlp_agent_data:/app/agent_data
+      - dlp_uploads:/app/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      - POSTGRES_DB=dlp
+      - POSTGRES_USER=dlp
+      - POSTGRES_PASSWORD=replace-with-db-password
+    volumes:
+      - dlp_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dlp -d dlp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  dlp_data:
+  dlp_agent_data:
+  dlp_uploads:
+  dlp_pg_data:

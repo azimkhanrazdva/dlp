@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SecureMail Browser Guard</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #111827; }
+    label { display: block; margin: 16px 0 6px; font-weight: 600; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { margin-top: 18px; padding: 10px 14px; border: 0; border-radius: 8px; background: #0f4c81; color: white; cursor: pointer; }
+    .status { margin-top: 16px; color: #0f766e; font-weight: 600; }
+    .muted { color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>SecureMail Browser Guard</h1>
+  <p class="muted">Configure the browser extension to send signed inspection requests to the SecureMail platform.</p>
+
+  <label for="serverUrl">SecureMail server URL</label>
+  <input id="serverUrl" placeholder="https://securemail.example.com">
+
+  <label for="actorEmail">Actor email</label>
+  <input id="actorEmail" placeholder="employee@example.test">
+
+  <label for="agentId">Agent ID</label>
+  <input id="agentId" placeholder="workstation-01:employee">
+
+  <label for="agentKey">Agent key</label>
+  <input id="agentKey" placeholder="Paste per-agent key here">
+
+  <label for="platformLabel">Platform label</label>
+  <input id="platformLabel" placeholder="Browser Guard">
+
+  <button id="save">Save configuration</button>
+  <div id="status" class="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

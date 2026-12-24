@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page simulator-page" data-page="admin-simulator">
+  <section class="hero-strip panel simulator-hero">
+    <div>
+      <p class="section-kicker">{{ t("Live Demonstration") }}</p>
+      <h1>{{ t("Scenario Simulator") }}</h1>
+      <p class="muted">Generate realistic employee communication, insider-risk events, endpoint incidents, and administrator responses in real time.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Mode") }}</span><strong id="sim-profile">{{ simulator.profile }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Running") }}</span><strong id="sim-running">{{ "Yes" if simulator.running else "No" }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Events") }}</span><strong id="sim-total">{{ simulator.stats.events_total }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Incidents") }}</span><strong id="sim-incidents">{{ simulator.stats.incidents_created }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel simulator-control-panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Control Center") }}</p>
+        <h2>{{ t("Traffic Orchestration") }}</h2>
+      </div>
+    </div>
+    <div class="simulator-control-grid">
+      <label class="simulator-field">
+        <span>{{ t("Profile") }}</span>
+        <select id="simulator-profile">
+          <option value="balanced" {% if simulator.profile == "balanced" %}selected{% endif %}>Balanced</option>
+          <option value="aggressive" {% if simulator.profile == "aggressive" %}selected{% endif %}>Aggressive leakage</option>
+          <option value="endpoint-heavy" {% if simulator.profile == "endpoint-heavy" %}selected{% endif %}>Endpoint-heavy</option>
+        </select>
+      </label>
+      <label class="simulator-field">
+        <span>{{ t("Interval") }}</span>
+        <select id="simulator-interval">
+          <option value="2">2 sec</option>
+          <option value="4" selected>4 sec</option>
+          <option value="6">6 sec</option>
+          <option value="10">10 sec</option>
+        </select>
+      </label>
+      <div class="simulator-actions">
+        <button class="toolbar-button" type="button" id="simulator-start">{{ t("Start simulation") }}</button>
+        <button class="toolbar-button" type="button" id="simulator-step">{{ t("Run single step") }}</button>
+        <button class="toolbar-button danger" type="button" id="simulator-stop">{{ t("Stop simulation") }}</button>
+      </div>
+    </div>
+    <div id="simulator-action-result" class="simulator-banner">
+      Live orchestration is ready. Start the engine to populate mailbox traffic, incidents, endpoint alerts, and admin actions.
+    </div>
+  </section>
+
+  <section class="simulator-dashboard">
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Risk Mix") }}</p>
+          <h2>{{ t("Severity distribution") }}</h2>
+        </div>
+      </div>
+      <div class="simulator-metrics" id="simulator-metrics">
+        <article class="metric-card safe"><span>SAFE</span><strong>{{ simulator.stats.safe }}</strong></article>
+        <article class="metric-card low"><span>LOW</span><strong>{{ simulator.stats.low }}</strong></article>
+        <article class="metric-card medium"><span>MEDIUM</span><strong>{{ simulator.stats.medium }}</strong></article>
+        <article class="metric-card high"><span>HIGH</span><strong>{{ simulator.stats.high }}</strong></article>
+        <article class="metric-card critical"><span>CRITICAL</span><strong>{{ simulator.stats.critical }}</strong></article>
+      </div>
+      <div class="simulator-channel-grid" id="simulator-channels">
+        <article class="channel-card"><span>Mail</span><strong>{{ simulator.stats.mail_events }}</strong></article>
+        <article class="channel-card"><span>Internet</span><strong>{{ simulator.stats.external_events }}</strong></article>
+        <article class="channel-card"><span>Endpoint</span><strong>{{ simulator.stats.endpoint_events }}</strong></article>
+        <article class="channel-card"><span>Admin</span><strong>{{ simulator.stats.admin_actions }}</strong></article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Participants") }}</p>
+          <h2>{{ t("Simulated workforce") }}</h2>
+        </div>
+      </div>
+      <div class="simulator-people-grid">
+        <div>
+          <h3 class="simulator-subtitle">Users</h3>
+          <div id="simulator-users" class="participant-list">
+            {% for account in simulator.participants.accounts %}
+            <article class="participant-card">
+              <strong>{{ account.name }}</strong>
+              <span>{{ account.email }}</span>
+              <small>{{ account.department }} | {{ account.status }}</small>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <h3 class="simulator-subtitle">Agents</h3>
+          <div id="simulator-agents" class="participant-list">
+            {% for agent in simulator.participants.agents %}
+            <article class="participant-card">
+              <strong>{{ agent.display_name }}</strong>
+              <span>{{ agent.actor_email }}</span>
+              <small>{{ agent.hostname }} | {{ "online" if agent.is_online else "offline" }}</small>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="simulator-dashboard">
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Scenario Coverage") }}</p>
+          <h2>{{ t("What the simulator generates") }}</h2>
+        </div>
+      </div>
+      <div id="simulator-catalog" class="scenario-catalog">
+        {% for item in simulator.catalog %}
+        <article class="scenario-card">
+          <div class="feed-card-top">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.kind }}</span>
+          </div>
+          <p class="muted">{{ item.severity }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Live Feed") }}</p>
+          <h2>{{ t("Recent generated events") }}</h2>
+        </div>
+      </div>
+      <div id="simulator-feed" class="feed-list tall-feed">
+        {% for event in simulator.recent_events %}
+        <article class="feed-card severity-{{ event.severity|lower }}">
+          <div class="feed-card-top">
+            <strong>{{ event.title }}</strong>
+            <span>{{ event.severity }}</span>
+          </div>
+          <p>{{ event.summary }}</p>
+          <p class="muted">{{ event.timestamp }}</p>
+        </article>
+        {% else %}
+        <div class="empty-block">No simulation events yet. Start the engine to begin generating activity.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

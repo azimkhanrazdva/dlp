@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page" data-page="admin-accounts">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("Admin section") }}</p>
+      <h1>{{ t("Participant management") }}</h1>
+      <p class="muted">Review members, block or allow sending, and delete accounts when necessary.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Accounts") }}</span><strong>{{ accounts|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Restricted accounts") }}</span><strong>{{ stats.accounts_restricted }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Mail blocked") }}</span><strong>{{ stats.messages_blocked }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Directory") }}</p>
+        <h2>{{ t("Managed participants") }}</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t("User") }}</th>
+            <th>{{ t("Role") }}</th>
+            <th>{{ t("Status") }}</th>
+            <th>{{ t("Send") }}</th>
+            <th>{{ t("Block reason") }}</th>
+            <th>{{ t("Action") }}</th>
+          </tr>
+        </thead>
+        <tbody id="accounts-table">
+          {% for account in accounts %}
+          <tr>
+            <td><strong>{{ account.name }}</strong><div class="muted">{{ account.email }}</div></td>
+            <td>{{ account.role }}</td>
+            <td>{{ account.status }}</td>
+            <td>{{ t("Allowed") if account.can_send else t("Blocked") }}</td>
+            <td>{{ account.blocked_reason or "-" }}</td>
+            <td>
+              <div class="action-row">
+                <button class="table-action" type="button" data-account-email="{{ account.email }}" data-account-mode="{{ 'block' if account.can_send else 'allow' }}">
+                  {{ t("Block send") if account.can_send else t("Allow send") }}
+                </button>
+                <button class="table-action danger" type="button" data-account-delete="{{ account.email }}">{{ t("Delete") }}</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

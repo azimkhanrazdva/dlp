@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page" data-page="admin-access-requests">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("Admin section") }}</p>
+      <h1>{{ t("Controlled message access") }}</h1>
+      <p class="muted">Track all disclosure requests for medium-risk correspondence that requires dual approval.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Total requests") }}</span><strong>{{ requests|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Pending") }}</span><strong>{{ requests|selectattr("status", "equalto", "pending")|list|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Approved") }}</span><strong>{{ requests|selectattr("status", "equalto", "approved")|list|length }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Disclosure queue") }}</p>
+        <h2>{{ t("All access requests") }}</h2>
+      </div>
+    </div>
+    <div class="feed-list">
+      {% for item in requests %}
+      <article class="feed-card request-card request-{{ item.status }}">
+        <div class="feed-card-top">
+          <strong>Request #{{ item.id }} for message {{ item.message_id }}</strong>
+          <span class="request-state request-{{ item.status }}">{{ item.status }}</span>
+        </div>
+        <p><strong>Requested by:</strong> {{ item.requested_by_name }} ({{ item.requested_by_email }})</p>
+        <p>{{ item.reason }}</p>
+        <div class="request-timeline">
+          <span class="timeline-step {{ 'done' if item.sender_decision == 'approved' else 'rejected' if item.sender_decision == 'rejected' else 'pending' }}">Sender</span>
+          <span class="timeline-line"></span>
+          <span class="timeline-step {{ 'done' if item.recipient_decision == 'approved' else 'rejected' if item.recipient_decision == 'rejected' else 'pending' }}">Recipient</span>
+          <span class="timeline-line"></span>
+          <span class="timeline-step {{ 'done' if item.status == 'approved' else 'rejected' if item.status == 'rejected' else 'pending' }}">Admin view</span>
+        </div>
+        <div class="request-meta-grid">
+          <div class="request-meta-card">
+            <span>Sender</span>
+            <strong>{{ item.sender_email }}</strong>
+            <small>{{ item.sender_decision }}</small>
+          </div>
+          <div class="request-meta-card">
+            <span>Recipient</span>
+            <strong>{{ item.recipient_email }}</strong>
+            <small>{{ item.recipient_decision }}</small>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-block">{{ t("No message access requests found.") }}</div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

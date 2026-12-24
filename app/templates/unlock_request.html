@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("Access recovery") }}</p>
+      <h1>{{ t("Request account unblocking") }}</h1>
+      <p class="muted">If your account was restricted after a policy violation, submit a formal request with explanation and supporting evidence.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat">
+        <span>{{ t("Current status") }}</span>
+        <strong>{{ current_user.status if current_user.status else t("Active") }}</strong>
+      </article>
+      <article class="hero-stat">
+        <span>{{ t("Open requests") }}</span>
+        <strong>{{ unlock_requests|selectattr("status", "equalto", "open")|list|length }}</strong>
+      </article>
+      <article class="hero-stat">
+        <span>{{ t("History") }}</span>
+        <strong>{{ unlock_requests|length }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-grid">
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Submission form") }}</p>
+          <h2>{{ t("Unblock request") }}</h2>
+        </div>
+      </div>
+      <form method="post" action="/unlock-request" enctype="multipart/form-data" class="compose-grid">
+        <label class="span-2">
+          {{ t("Reason and explanation") }}
+          <textarea name="reason" rows="8" placeholder="Describe why the account should be unlocked, what happened, and what corrective action was taken." required></textarea>
+        </label>
+        <label class="span-2">
+          {{ t("Evidence attachment") }}
+          <input type="file" name="attachment" accept="image/*,.pdf,.txt,.doc,.docx">
+        </label>
+        <div class="compose-actions span-2">
+          <button class="primary-button" type="submit">{{ t("Submit request") }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Request history") }}</p>
+          <h2>{{ t("Your submitted requests") }}</h2>
+        </div>
+      </div>
+      <div class="feed-list">
+        {% for item in unlock_requests %}
+        <article class="feed-card severity-{{ 'critical' if item.status == 'rejected' else 'low' }}">
+          <div class="feed-card-top">
+            <strong>Request #{{ item.id }}</strong>
+            <span>{{ item.status }}</span>
+          </div>
+          <p>{{ item.reason }}</p>
+          {% if item.attachment_name %}
+          <p class="muted">Attachment: {{ item.attachment_name }}</p>
+          {% endif %}
+          {% if item.admin_comment %}
+          <p class="muted">Admin comment: {{ item.admin_comment }}</p>
+          {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-block">{{ t("No requests submitted yet.") }}</div>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

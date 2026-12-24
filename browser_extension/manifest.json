@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "SecureMail DLP Browser Guard",
+  "version": "1.0.0",
+  "description": "Intercepts risky form submissions, paste actions, and cloud uploads for SecureMail DLP inspection.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "SecureMail Browser Guard"
+  }
+}

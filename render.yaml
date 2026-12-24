@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: securemail-dlp
+    runtime: docker
+    plan: starter
+    autoDeploy: false
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 5000
+      - key: FLASK_DEBUG
+        value: 0
+      - key: SESSION_COOKIE_SECURE
+        value: 1
+      - key: SESSION_COOKIE_SAMESITE
+        value: Lax
+      - key: SECUREMAIL_DB_PATH
+        value: /var/data/securemail.db
+      - key: DLP_MODEL_PATH
+        value: /app/models/dlp_bert_joint_v3
+      - key: DLP_AUX_MODEL_PATH
+        value: /app/models/dlp_bert_joint_v3_boost_v1
+      - key: USB_POLL_INTERVAL_SEC
+        value: 30
+      - key: ENABLE_DEVICE_ENFORCEMENT
+        value: 0
+    disk:
+      name: securemail-data
+      mountPath: /var/data
+      sizeGB: 5

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ current_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureMail Enterprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="space-background">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="app-shell">
+    <header class="global-header">
+      <a class="brand" href="/">
+        <div class="brand-mark"><img src="{{ url_for('static', filename='logo-mark.svg') }}" alt="SecureMail logo"></div>
+        <div class="brand-copy">
+          <strong>SecureMail</strong>
+          <span>{{ t("Enterprise Email Protection") }}</span>
+        </div>
+      </a>
+      <nav class="global-nav">
+        {% if current_user %}
+        <a href="/">{{ t("Mailbox") }}</a>
+        <a href="/profile">{{ t("Profile") }}</a>
+        <a href="/about">{{ t("About") }}</a>
+        <a href="/download/windows-app">{{ t("Download Windows App") }}</a>
+        {% if current_user.role in ["admin", "analyst"] %}
+        <a href="/admin">{{ t("Admin") }}</a>
+        <a href="/admin/accounts">{{ t("Participants") }}</a>
+        <a href="/admin/agents">{{ t("Agents") }}</a>
+        <a href="/admin/simulator">{{ t("Simulator") }}</a>
+        {% endif %}
+        <div class="toolbar-controls">
+          <select class="language-select" aria-label="Language" onchange="window.location.href=this.value">
+            <option value="/language/en?next={{ request.path }}"{% if current_language == 'en' %} selected{% endif %}>EN</option>
+            <option value="/language/ru?next={{ request.path }}"{% if current_language == 'ru' %} selected{% endif %}>RU</option>
+            <option value="/language/kk?next={{ request.path }}"{% if current_language == 'kk' %} selected{% endif %}>KZ</option>
+          </select>
+          <button class="theme-toggle icon-toggle" type="button" aria-label="{{ t('Light theme') }}" title="{{ t('Light theme') }}" data-theme-toggle data-light-label="{{ t('Light theme') }}" data-dark-label="{{ t('Dark theme') }}">{{ t("Light theme") }}</button>
+        </div>
+        <span class="user-pill">{{ current_user.name }}</span>
+        <a href="/logout">{{ t("Logout") }}</a>
+        {% else %}
+        <a href="/about">{{ t("About") }}</a>
+        <a href="/getting-started">{{ t("Getting Started") }}</a>
+        <a href="/download/windows-app">{{ t("Download Windows App") }}</a>
+        <a href="/login">{{ t("Login") }}</a>
+        <a href="/register">{{ t("Register") }}</a>
+        {% endif %}
+      </nav>
+    </header>
+    {% block content %}{% endblock %}
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+openapi: "3.1.0"
+info:
+  title: SecureMail DLP API
+  version: "2.0.0"
+  description: |
+    Enterprise Data Loss Prevention (DLP) platform API.
+    Provides email scanning, endpoint agent management, incident response,
+    behavioral analytics, and MFA/TOTP management.
+  contact:
+    name: SecureMail DLP
+servers:
+  - url: http://localhost:5000
+    description: Local development
+  - url: https://dlp.company.com
+    description: Production
+
+security:
+  - SessionCookie: []
+
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+    AgentAuth:
+      type: http
+      scheme: bearer
+      description: Agent API key passed as agent_id + api_key in the request body
+
+  schemas:
+    ScanResult:
+      type: object
+      properties:
+        severity:
+          type: string
+          enum: [SAFE, LOW, MEDIUM, HIGH, CRITICAL]
+        score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        summary:
+          type: string
+        actions:
+          type: array
+          items:
+            type: string
+        indicators:
+          type: array
+          items:
+            $ref: "#/components/schemas/Indicator"
+        channel:
+          type: string
+        threat_categories:
+          type: array
+          items:
+            type: string
+
+    Indicator:
+      type: object
+      properties:
+        kind:
+          type: string
+        value:
+          type: string
+        severity:
+          type: string
+        reason:
+          type: string
+
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        summary:
+          type: string
+        actions:
+          type: array
+          items:
+            type: string
+        owner:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [employee, analyst, admin]
+        department:
+          type: string
+        status:
+          type: string
+          enum: [active, restricted, inactive]
+        can_send:
+          type: boolean
+        blocked_reason:
+          type: string
+
+    UserRisk:
+      type: object
+      properties:
+        user:
+          type: string
+        risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [NORMAL, ELEVATED, HIGH, CRITICAL]
+        strikes_7d:
+          type: integer
+        incidents_30d:
+          type: integer
+        is_anomalous:
+          type: boolean
+        anomaly_reason:
+          type: string
+
+    AgentInspectRequest:
+      type: object
+      required: [agent_id, api_key, channel]
+      properties:
+        agent_id:
+          type: string
+        api_key:
+          type: string
+        text:
+          type: string
+        channel:
+          type: string
+          enum: [email, clipboard, file, messenger, social, web, public_upload, device]
+        platform:
+          type: string
+        destination:
+          type: string
+        source_ref:
+          type: string
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        uptime_seconds:
+          type: integer
+        version:
+          type: string
+        db:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Returns application health status. Does not require authentication.
+      security: []
+      tags: [System]
+      responses:
+        "200":
+          description: Application is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Application is degraded (DB error, etc.)
+
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      description: Returns metrics in Prometheus text format. Does not require authentication.
+      security: []
+      tags: [System]
+      responses:
+        "200":
+          description: Prometheus-formatted metrics
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/accounts:
+    get:
+      summary: List accounts
+      tags: [Accounts]
+      responses:
+        "200":
+          description: List of all user accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+        "403":
+          description: Insufficient privileges
+
+  /api/accounts/{email}/policy:
+    post:
+      summary: Update account policy
+      tags: [Accounts]
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, restricted, inactive]
+                can_send:
+                  type: boolean
+                blocked_reason:
+                  type: string
+      responses:
+        "200":
+          description: Updated account
+        "404":
+          description: Account not found
+
+  /api/incidents:
+    get:
+      summary: List incidents
+      tags: [Incidents]
+      responses:
+        "200":
+          description: List of DLP incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /api/incidents/{id}/status:
+    post:
+      summary: Update incident status
+      tags: [Incidents]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [open, investigating, resolved, closed]
+                owner:
+                  type: string
+      responses:
+        "200":
+          description: Updated incident
+        "404":
+          description: Incident not found
+
+  /api/agent/enroll:
+    post:
+      summary: Enroll endpoint agent
+      description: Register a new endpoint agent. Requires enrollment key in X-Agent-Enrollment-Key header.
+      tags: [Agent]
+      security: []
+      parameters:
+        - name: X-Agent-Enrollment-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_id]
+              properties:
+                agent_id:
+                  type: string
+                hostname:
+                  type: string
+                username:
+                  type: string
+                actor_email:
+                  type: string
+                  format: email
+                platform:
+                  type: string
+                  enum: [windows, linux, darwin]
+                version:
+                  type: string
+                monitors:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Agent enrolled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  agent_key:
+                    type: string
+                  agent_id:
+                    type: string
+        "401":
+          description: Invalid enrollment key
+
+  /api/agent/heartbeat:
+    post:
+      summary: Agent heartbeat
+      tags: [Agent]
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_id, api_key]
+              properties:
+                agent_id:
+                  type: string
+                api_key:
+                  type: string
+                hostname:
+                  type: string
+                status:
+                  type: string
+      responses:
+        "200":
+          description: Heartbeat acknowledged
+        "401":
+          description: Unauthorized
+
+  /api/agent/inspect:
+    post:
+      summary: Inspect content for DLP violations
+      description: |
+        Scans text/content for data loss prevention violations.
+        HMAC-signed requests with X-Agent-Timestamp + X-Agent-Signature headers
+        are verified for integrity. Falls back to api_key body auth.
+      tags: [Agent]
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentInspectRequest"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/AgentInspectRequest"
+                - type: object
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+      responses:
+        "200":
+          description: Inspection result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  allowed:
+                    type: boolean
+                  result:
+                    $ref: "#/components/schemas/ScanResult"
+                  incident_id:
+                    type: integer
+                  behavioral_risk:
+                    $ref: "#/components/schemas/UserRisk"
+        "401":
+          description: Unauthorized agent
+
+  /api/mfa/status:
+    get:
+      summary: Get MFA status for current user
+      tags: [MFA]
+      responses:
+        "200":
+          description: MFA status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled:
+                    type: boolean
+
+  /api/mfa/setup:
+    post:
+      summary: Begin MFA setup (generate TOTP secret)
+      tags: [MFA]
+      responses:
+        "200":
+          description: TOTP secret and QR code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secret:
+                    type: string
+                  uri:
+                    type: string
+                  qr_png_base64:
+                    type: string
+        "409":
+          description: MFA already enabled
+        "501":
+          description: pyotp not installed
+
+  /api/mfa/confirm:
+    post:
+      summary: Confirm MFA setup with TOTP code
+      tags: [MFA]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+      responses:
+        "200":
+          description: MFA enabled
+        "401":
+          description: Invalid TOTP code
+
+  /api/mfa/disable:
+    post:
+      summary: Disable MFA (requires valid TOTP code)
+      tags: [MFA]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+      responses:
+        "200":
+          description: MFA disabled
+        "401":
+          description: Invalid TOTP code
+
+  /api/devices:
+    get:
+      summary: List USB/removable devices
+      tags: [Devices]
+      responses:
+        "200":
+          description: List of tracked devices
+
+  /api/devices/{device_key}/policy:
+    post:
+      summary: Set device policy
+      tags: [Devices]
+      parameters:
+        - name: device_key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                policy:
+                  type: string
+                  enum: [authorized, blocked, review, unknown]
+                persist:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated device
+        "404":
+          description: Device not found
+
+  /api/behavioral/{user}/risk:
+    get:
+      summary: Get behavioral risk profile for a user
+      tags: [Behavioral]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User risk profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRisk"
+
+tags:
+  - name: System
+    description: Health and observability endpoints
+  - name: Accounts
+    description: User account management
+  - name: Incidents
+    description: DLP incident management
+  - name: Agent
+    description: Endpoint agent communication
+  - name: MFA
+    description: Multi-factor authentication (TOTP)
+  - name: Devices
+    description: USB/removable media device control
+  - name: Behavioral
+    description: Behavioral analytics and risk profiling
