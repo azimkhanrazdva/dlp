@@ -212,7 +212,7 @@ class TestSecretsAndAPIKeys:
         assert result.severity in {"HIGH", "CRITICAL"}
 
     def test_telegram_token(self, scanner):
-        result = scan(scanner, "BOT_TOKEN=110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw")
+        result = scan(scanner, "BOT_TOKEN=EXAMPLE_TELEGRAM_BOT_TOKEN_DO_NOT_USE")
         assert result.severity in {"HIGH", "CRITICAL"}
 
     def test_jwt_bearer_token(self, scanner):

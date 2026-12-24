@@ -23,6 +23,7 @@ REPLACEMENTS = {
     "EXAMPLE_SENDGRID_TOKEN_DO_NOT_USE": "SG." + "Fake0" * 5,
     "EXAMPLE_GOOGLE_API_KEY_DO_NOT_USE": "AIza" + "Fake0" * 7,
     "EXAMPLE_SLACK_BOT_TOKEN_DO_NOT_USE": "xoxb-" + "0" * 12 + "-" + "Fake0" * 4,
+    "EXAMPLE_TELEGRAM_BOT_TOKEN_DO_NOT_USE": "0" * 9 + ":" + "Fake0" * 7,
     # Card numbers that pass the Luhn check, published by payment providers for testing.
     "4111111111111110": "4111111111111111",
     "5500000000000000": "5500000000000004",
