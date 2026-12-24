@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="mail-app" data-page="getting-started" style="align-items: center; justify-content: flex-start; overflow-y: auto; display: flex; flex-direction: column; padding: var(--spacing-2xl); gap: 32px;">
+  
+  <div style="max-width: 1000px; width: 100%; display: flex; flex-direction: column; gap: 32px;">
+    
+    <!-- Hero Header -->
+    <section class="panel-glass stagger-1" style="text-align: center; padding: 48px 24px;">
+      <p class="section-kicker" style="font-size: 14px; color: var(--color-primary); letter-spacing: 3px;">{{ t("SecureMail Setup") }}</p>
+      <h1 style="font-size: 42px; font-weight: 700; margin-bottom: 16px; background: linear-gradient(135deg, #fff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        {{ t("Getting Started") }}
+      </h1>
+      <p style="font-size: 16px; line-height: 1.6; color: var(--color-text-secondary); max-width: 600px; margin: 0 auto;">
+        {{ t("Everything needed to start using SecureMail: account creation, endpoint agent enrollment, and hosted deployment basics.") }}
+      </p>
+    </section>
+
+    <!-- Docs Tab Slider -->
+    <section class="tab-slider-container stagger-2">
+      <div class="tabs-header" id="docs-tabs">
+        <div class="tab-btn active" data-target="tab-web">🌐 1. Web Onboarding</div>
+        <div class="tab-btn" data-target="tab-endpoint">🛡️ 2. Endpoint Configuration</div>
+        <div class="tab-btn" data-target="tab-deploy">☁️ 3. Server Deployment</div>
+      </div>
+
+      <!-- Tab 1: Web -->
+      <div id="tab-web" class="tab-content-panel active">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 20px;">Create your identity</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 24px;">
+          To begin generating secure traffic, you need a valid account within the SecureMail perimeter. This grants you access to the web dashboard and reading pane.
+        </p>
+        <div class="glass-accordion">
+          <details open>
+            <summary>Step-by-step Registration</summary>
+            <div class="acc-content">
+              <ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                <li>Open the <a href="/register" style="color:var(--color-primary);">registration page</a>.</li>
+                <li>Create a user for standard access, or an analyst account.</li>
+                <li>Sign in and begin monitoring your Inbox and Quarantine folders.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Tab 2: Endpoint -->
+      <div id="tab-endpoint" class="tab-content-panel">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 20px;">Hardware & OS Level Protections</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 24px;">
+          The SecureMail Windows app enables local system context gathering, OS hooks for clipboard monitoring, and manual desktop-level scanning.
+        </p>
+        <div style="display:flex; gap:16px; margin-bottom:24px;">
+          <a class="primary-button" href="/download/windows-app">Download App</a>
+          <a class="secondary-button" href="/download/agent">Get Agent Bundle</a>
+        </div>
+        <div class="glass-accordion">
+          <details>
+            <summary>How to Enroll the Agent</summary>
+            <div class="acc-content">
+              <p>Run the Windows app and provide your Node URL alongside your Actor Email. The app will automatically perform a cryptographic handshake to receive a specialized PKI key.</p>
+              <pre style="background:rgba(0,0,0,0.3); padding:12px; border-radius:4px; margin-top:8px;"><code>.\.venv\Scripts\python.exe .\run_desktop_app.py</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Tab 3: Deploy -->
+      <div id="tab-deploy" class="tab-content-panel">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 20px;">Host the Engine</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 24px;">
+          Moving from local testing to a production-ready cloud deployment requires Docker containment and a persistent database connection.
+        </p>
+        <div class="glass-accordion">
+          <details>
+            <summary>Production Infrastructure Setup</summary>
+            <div class="acc-content">
+              <ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                <li>Wrap the Flask app into a Docker container.</li>
+                <li>Connect a remote PostgreSQL instance by providing the <code>SECUREMAIL_DATABASE_URL</code> environment variable.</li>
+                <li>Use services like Render or Railway for instant load-balanced hosting. Check <code>DEPLOY.md</code> for exact compose files.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Tab Engine for Docs
+      const tabs = document.querySelectorAll('#docs-tabs .tab-btn');
+      const panels = document.querySelectorAll('.tab-slider-container .tab-content-panel');
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.getAttribute('data-target')).classList.add('active');
+        });
+      });
+    });
+  </script>
+</main>
+{% endblock %}

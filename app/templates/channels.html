@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="mail-app" data-page="channels">
+  <aside class="sidebar">
+    <section class="sidebar-card profile-card">
+      <p class="sidebar-label">{{ t("External Channels") }}</p>
+      <h1>{{ t("Beyond Email") }}</h1>
+      <p class="muted">{{ t("Inspect outbound leakage attempts through messengers, social media, web forms and public uploads.") }}</p>
+    </section>
+
+    <section class="sidebar-card">
+      <p class="sidebar-label">{{ t("Coverage") }}</p>
+      <div class="metrics-stack">
+        <div class="metric-row">
+          <span>{{ t("Messenger") }}</span>
+          <strong>ON</strong>
+        </div>
+        <div class="metric-row">
+          <span>{{ t("Social Media") }}</span>
+          <strong>ON</strong>
+        </div>
+        <div class="metric-row">
+          <span>{{ t("Web Form") }}</span>
+          <strong>ON</strong>
+        </div>
+        <div class="metric-row">
+          <span>{{ t("Public Upload") }}</span>
+          <strong>ON</strong>
+        </div>
+        <div class="metric-row">
+          <span>{{ t("Clipboard / Paste") }}</span>
+          <strong>ON</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="sidebar-card">
+      <p class="sidebar-label">{{ t("Controls") }}</p>
+      <div class="metrics-stack">
+        <div class="metric-row">
+          <span>{{ t("Blocked Messages") }}</span>
+          <strong>{{ stats.messages_blocked }}</strong>
+        </div>
+        <div class="metric-row">
+          <span>{{ t("Open Incidents") }}</span>
+          <strong>{{ incidents|length }}</strong>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:16px;padding:16px;overflow-y:auto;background:var(--color-bg-secondary);">
+    <section class="panel compose-panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("External Channels") }}</p>
+          <h2>{{ t("Simulate Outbound Leakage") }}</h2>
+        </div>
+      </div>
+
+      <form id="channel-form" class="compose-grid">
+        <label>
+          {{ t("From") }}
+          <select name="sender">
+            {% for account in accounts %}
+            <option value="{{ account.email }}">{{ account.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          {{ t("Channel") }}
+          <select name="channel">
+            {% for item in channels %}
+            <option value="{{ item.value }}">{{ item.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          {{ t("Platform") }}
+          <input type="text" name="platform" placeholder="Telegram / WhatsApp / Instagram / Public Form" required>
+        </label>
+        <label>
+          {{ t("Destination") }}
+          <input type="text" name="destination" placeholder="@external_handle or public endpoint" required>
+        </label>
+        <label class="span-2">
+          {{ t("Subject") }}
+          <input type="text" name="subject" placeholder="Outbound disclosure attempt">
+        </label>
+        <label class="span-2">
+          {{ t("Message") }}
+          <textarea name="body" rows="8" placeholder="Paste the content that would be posted or sent to an external service."></textarea>
+        </label>
+        <label class="span-2">
+          {{ t("Attachments") }}
+          <input type="file" name="attachments" multiple>
+        </label>
+        <div class="compose-actions span-2">
+          <button class="secondary-button" id="channel-scan-button" type="button">{{ t("Scan") }}</button>
+          <button class="primary-button" type="submit">{{ t("Send") }}</button>
+        </div>
+      </form>
+
+      <div id="channel-result" class="result-panel empty-block" style="margin-top:16px;">{{ t("Scan results will appear here") }}</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-toolbar slim">
+        <div>
+          <p class="section-kicker">{{ t("Incidents") }}</p>
+          <h3>{{ t("External Channel Risk Queue") }}</h3>
+        </div>
+      </div>
+      <div class="feed-list">
+        {% for incident in incidents %}
+        <article class="feed-card severity-{{ incident.severity|lower }}">
+          <div class="feed-card-top">
+            <strong>{{ incident.type }}</strong>
+            <span>{{ incident.severity }}</span>
+          </div>
+          <p>{{ incident.summary }}</p>
+        </article>
+        {% else %}
+        <div class="empty-block">{{ t("No incidents") }}</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel" style="grid-column:1 / -1;">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("History") }}</p>
+          <h2>{{ t("External Activity") }}</h2>
+        </div>
+      </div>
+      <div class="message-list">
+        {% for message in channel_history %}
+        <article class="message-row severity-{{ message.dlp.severity|lower }}">
+          <div class="message-row-top">
+            <strong>{{ message.subject or "(no subject)" }}</strong>
+            <span>{{ message.status }}</span>
+          </div>
+          <p>{{ message.dlp.channel|upper }} | {{ message.sender }} -> {{ message.recipient }}</p>
+          <p class="muted">{{ message.dlp.severity }} | {{ message.dlp.summary }}</p>
+        </article>
+        {% else %}
+        <div class="empty-block">{{ t("No messages yet") }}</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

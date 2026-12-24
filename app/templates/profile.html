@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("User profile") }}</p>
+      <h1>{{ t("Edit personal account settings") }}</h1>
+      <p class="muted">Update your profile data, review your account status, and manage your access information.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat">
+        <span>{{ t("Status") }}</span>
+        <strong>{{ account.status }}</strong>
+      </article>
+      <article class="hero-stat">
+        <span>{{ t("Send rights") }}</span>
+        <strong>{{ t("Allowed") if account.can_send else t("Blocked") }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="admin-grid">
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Edit profile") }}</p>
+          <h2>{{ t("Personal information") }}</h2>
+        </div>
+      </div>
+      <form method="post" action="/profile" class="compose-grid">
+        <label class="span-2">
+          {{ t("Full Name") }}
+          <input type="text" name="name" value="{{ account.name }}" required>
+        </label>
+        <label>
+          {{ t("Department") }}
+          <input type="text" name="department" value="{{ account.department or '' }}">
+        </label>
+        <label>
+          {{ t("Title") }}
+          <input type="text" name="title" value="{{ account.title or '' }}">
+        </label>
+        <label class="span-2">
+          {{ t("New password") }}
+          <input type="password" name="password" placeholder="{{ t('Leave empty to keep current password') }}">
+        </label>
+        <div class="compose-actions span-2">
+          <button class="primary-button" type="submit">{{ t("Save profile") }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Governance status") }}</p>
+          <h2>{{ t("Account overview") }}</h2>
+        </div>
+      </div>
+      <div class="action-row" style="margin-bottom:16px;">
+        <a class="table-action" href="/unlock-request">{{ t("Unlock Request") }}</a>
+        <a class="table-action" href="/access-requests">{{ t("Access Requests") }}</a>
+      </div>
+      <div class="feed-list">
+        <article class="feed-card severity-{{ 'critical' if not account.can_send else 'low' }}">
+          <div class="feed-card-top">
+            <strong>{{ t("Current account state") }}</strong>
+            <span>{{ account.status }}</span>
+          </div>
+          <p>{{ account.blocked_reason or t("No active restrictions.") }}</p>
+        </article>
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <strong>{{ t("Email Address") }}</strong>
+          </div>
+          <p>{{ account.email }}</p>
+        </article>
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

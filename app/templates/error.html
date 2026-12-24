@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("System Response") }}</p>
+      <h1>{{ t("Page not available") }}</h1>
+      <p class="muted">{{ message or t("The requested object was not found or is no longer available.") }}</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Status") }}</span><strong>404</strong></article>
+      <article class="hero-stat"><span>{{ t("Action") }}</span><strong><a class="table-link" href="/admin/agents">{{ t("Back to agents") }}</a></strong></article>
+    </div>
+  </section>
+</main>
+{% endblock %}

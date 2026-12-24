@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureMail DLP Guard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .logo { font-size: 20px; }
+    .header h1 { font-size: 14px; font-weight: 600; color: #60a5fa; }
+    .header p { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .status-bar {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+    }
+    .dot.offline { background: #ef4444; }
+    .dot.disabled { background: #64748b; }
+    .status-text { font-size: 12px; color: #94a3b8; }
+    .section { padding: 12px 16px; border-bottom: 1px solid #1e293b; }
+    .section label { display: flex; align-items: center; justify-content: space-between; }
+    .section .label-text { font-size: 12px; color: #cbd5e1; }
+    .section .label-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+    input[type="checkbox"] {
+      width: 36px; height: 20px; accent-color: #3b82f6; cursor: pointer;
+    }
+    .settings { padding: 12px 16px; }
+    .settings h3 { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .field { margin-bottom: 8px; }
+    .field label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 3px; }
+    .field input {
+      width: 100%; padding: 6px 8px; border-radius: 4px;
+      background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+      font-size: 12px;
+    }
+    .field input:focus { outline: none; border-color: #3b82f6; }
+    .save-btn {
+      width: 100%; padding: 8px; background: #3b82f6; border: none;
+      border-radius: 4px; color: white; font-size: 13px; font-weight: 500;
+      cursor: pointer; margin-top: 4px;
+    }
+    .save-btn:hover { background: #2563eb; }
+    .footer {
+      padding: 8px 16px;
+      font-size: 10px;
+      color: #475569;
+      text-align: center;
+    }
+    .msg { padding: 6px 16px; font-size: 11px; color: #22c55e; display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🛡️</div>
+    <div>
+      <h1>SecureMail DLP Guard</h1>
+      <p>Data Loss Prevention</p>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">Checking...</span>
+  </div>
+
+  <div class="section">
+    <label>
+      <div>
+        <div class="label-text">Enable DLP Monitoring</div>
+        <div class="label-desc">Scan clipboard and form submissions</div>
+      </div>
+      <input type="checkbox" id="enabled">
+    </label>
+  </div>
+
+  <div class="section">
+    <label>
+      <div>
+        <div class="label-text">Monitor Clipboard Paste</div>
+        <div class="label-desc">Scan text pasted into pages</div>
+      </div>
+      <input type="checkbox" id="scanClipboard">
+    </label>
+  </div>
+
+  <div class="section">
+    <label>
+      <div>
+        <div class="label-text">Monitor AI Tool Uploads</div>
+        <div class="label-desc">Block risky content on AI chat sites</div>
+      </div>
+      <input type="checkbox" id="scanForms">
+    </label>
+  </div>
+
+  <div class="section">
+    <label>
+      <div>
+        <div class="label-text">Block Critical Risk</div>
+        <div class="label-desc">Prevent submitting critical-risk content</div>
+      </div>
+      <input type="checkbox" id="blockHighRisk">
+    </label>
+  </div>
+
+  <div class="settings">
+    <h3>Server Connection</h3>
+    <div class="field">
+      <label>Server URL</label>
+      <input type="url" id="serverUrl" placeholder="http://localhost:5000">
+    </div>
+    <div class="field">
+      <label>Agent ID</label>
+      <input type="text" id="agentId" placeholder="hostname:username">
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="Agent API key">
+    </div>
+    <button class="save-btn" id="saveBtn">Save Settings</button>
+    <div class="msg" id="saveMsg">✓ Settings saved</div>
+  </div>
+
+  <div class="footer">v1.0.0 · SecureMail Enterprise DLP</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

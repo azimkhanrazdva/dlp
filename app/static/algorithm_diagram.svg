@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9fc"/>
+      <stop offset="1" stop-color="#eef3f8"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3f6fb"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M2 2 L12 7 L2 12" fill="none" stroke="#4b5565" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title { font: 700 34px "Segoe UI", Arial, sans-serif; fill: #111827; }
+      .subtitle { font: 500 16px "Segoe UI", Arial, sans-serif; fill: #4b5565; }
+      .card-title { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .card-text { font: 500 14px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .chip { font: 600 12px "Segoe UI", Arial, sans-serif; fill: #2563eb; }
+      .small { font: 500 12px "Segoe UI", Arial, sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <text x="80" y="80" class="title">SecureMail AI-DLP Algorithm</text>
+  <text x="80" y="110" class="subtitle">How the platform detects confidential data leakage and triggers governance actions</text>
+
+  <!-- Input block -->
+  <rect x="80" y="160" width="320" height="140" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="110" y="195" class="card-title">Input Channels</text>
+  <text x="110" y="220" class="card-text">• Email & attachments</text>
+  <text x="110" y="242" class="card-text">• Files & archives</text>
+  <text x="110" y="264" class="card-text">• Images (OCR)</text>
+  <text x="110" y="286" class="card-text">• Windows endpoint events</text>
+
+  <!-- Extraction -->
+  <rect x="480" y="160" width="320" height="140" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="510" y="195" class="card-title">Content Preparation</text>
+  <text x="510" y="220" class="card-text">• Text normalization</text>
+  <text x="510" y="242" class="card-text">• OCR extraction</text>
+  <text x="510" y="264" class="card-text">• File / archive parsing</text>
+  <text x="510" y="286" class="card-text">• Metadata context</text>
+
+  <!-- AI Core -->
+  <rect x="880" y="160" width="320" height="140" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="910" y="195" class="card-title">AI Detection Core</text>
+  <text x="910" y="220" class="card-text">• Multilingual BERT classifier</text>
+  <text x="910" y="242" class="card-text">• Rule-based indicators</text>
+  <text x="910" y="264" class="card-text">• Secret/PII pattern checks</text>
+  <text x="910" y="286" class="card-text">• Confidence scoring</text>
+
+  <!-- Severity -->
+  <rect x="1280" y="160" width="240" height="140" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="1310" y="195" class="card-title">Severity</text>
+  <text x="1310" y="220" class="card-text">SAFE / LOW</text>
+  <text x="1310" y="242" class="card-text">MEDIUM / HIGH</text>
+  <text x="1310" y="264" class="card-text">CRITICAL</text>
+  <text x="1310" y="286" class="card-text">Explainable summary</text>
+
+  <!-- Actions -->
+  <rect x="880" y="380" width="320" height="150" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="910" y="415" class="card-title">Policy Actions</text>
+  <text x="910" y="440" class="card-text">• Block send / quarantine</text>
+  <text x="910" y="462" class="card-text">• Alert SOC in real-time</text>
+  <text x="910" y="484" class="card-text">• Create incident case</text>
+  <text x="910" y="506" class="card-text">• Access governance</text>
+
+  <!-- Storage -->
+  <rect x="480" y="380" width="320" height="150" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="510" y="415" class="card-title">Storage & Audit</text>
+  <text x="510" y="440" class="card-text">• Incidents database</text>
+  <text x="510" y="462" class="card-text">• Audit trail & logs</text>
+  <text x="510" y="484" class="card-text">• Device & policy records</text>
+  <text x="510" y="506" class="card-text">• Reports & evidence</text>
+
+  <!-- Admin UI -->
+  <rect x="80" y="380" width="320" height="150" rx="16" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="110" y="415" class="card-title">Admin Console</text>
+  <text x="110" y="440" class="card-text">• Incident review</text>
+  <text x="110" y="462" class="card-text">• Agent monitoring</text>
+  <text x="110" y="484" class="card-text">• Policy configuration</text>
+  <text x="110" y="506" class="card-text">• Audit verification</text>
+
+  <!-- Windows Agent -->
+  <rect x="80" y="610" width="480" height="160" rx="18" fill="url(#card)" stroke="#cbd5e1"/>
+  <text x="110" y="645" class="card-title">Windows Control Center + Endpoint Agent</text>
+  <text x="110" y="670" class="card-text">• Clipboard monitoring</text>
+  <text x="110" y="692" class="card-text">• File system watcher</text>
+  <text x="110" y="714" class="card-text">• USB device telemetry</text>
+  <text x="110" y="736" class="card-text">• Manual scan (Inspect Text / File)</text>
+
+  <!-- Arrows -->
+  <line x1="400" y1="230" x2="480" y2="230" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="800" y1="230" x2="880" y2="230" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1200" y1="230" x2="1280" y2="230" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="1040" y1="300" x2="1040" y2="380" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1040" y1="530" x2="640" y2="530" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="480" y1="455" x2="400" y2="455" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="320" y1="610" x2="320" y2="530" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="320" y1="610" x2="320" y2="300" stroke="#4b5565" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="560" y="572" class="small">Audit entries, incidents, evidence</text>
+  <text x="905" y="350" class="small">Severity score + explanation</text>
+  <text x="310" y="585" class="small">Endpoint telemetry</text>
+</svg>

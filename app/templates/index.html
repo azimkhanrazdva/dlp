@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="mail-app" data-page="mailbox">
+  <aside class="sidebar stagger-1">
+    <section class="sidebar-card profile-card">
+      <p class="sidebar-label">{{ t("Workspace") }}</p>
+      <h1>{{ t("Enterprise Mail") }}</h1>
+      <p class="muted">{{ t("Secure email with AI-powered DLP protection.") }}</p>
+    </section>
+
+    <section class="sidebar-card">
+      <p class="sidebar-label">{{ t("Folders") }}</p>
+      <div class="nav-list">
+        <button class="nav-item active" type="button" data-folder="all">
+          {{ t("All Mail") }}
+          <span>{{ stats.messages_total }}</span>
+        </button>
+        <button class="nav-item" type="button" data-folder="inbox">
+          {{ t("Inbox") }}
+          <span>{{ mailbox.folders.inbox }}</span>
+        </button>
+        <button class="nav-item" type="button" data-folder="sent">
+          {{ t("Sent") }}
+          <span>{{ mailbox.folders.sent }}</span>
+        </button>
+        <button class="nav-item" type="button" data-folder="quarantine">
+          {{ t("Quarantine") }}
+          <span>{{ mailbox.folders.quarantine }}</span>
+        </button>
+      </div>
+    </section>
+  </aside>
+
+    <!-- COL 2: Feed Column -->
+  <section class="feed-column stagger-2">
+    
+    <div class="mail-list-panel panel-glass">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Mailbox") }}</p>
+          <h2>{{ t("Messages") }}</h2>
+        </div>
+        <button class="toolbar-button" id="refresh-mail" type="button" title="{{ t('Refresh') }}">↻</button>
+      </div>
+      <div class="search-box">
+        <input id="message-search" type="text" placeholder="{{ t('Search sender, subject or severity...') }}">
+      </div>
+      <div class="severity-filters" id="severity-filters">
+        <button class="severity-filter active" type="button" data-severity-filter="ALL">ALL</button>
+        <button class="severity-filter" type="button" data-severity-filter="SAFE">SAFE</button>
+        <button class="severity-filter" type="button" data-severity-filter="LOW">LOW</button>
+        <button class="severity-filter" type="button" data-severity-filter="MEDIUM">MED</button>
+        <button class="severity-filter" type="button" data-severity-filter="HIGH">HIGH</button>
+        <button class="severity-filter" type="button" data-severity-filter="CRITICAL">CRIT</button>
+      </div>
+      <div id="message-list" class="message-list">
+        {% for message in messages %}
+        <article class="message-row severity-{{ message.dlp.severity|lower }}" data-message-id="{{ message.id }}">
+          <div class="message-row-top">
+            <strong>{{ message.subject or "(no subject)" }}</strong>
+            <span>{{ message.status }}</span>
+          </div>
+          <p>{{ message.sender }}</p>
+          <p class="muted">{{ message.dlp.severity }} | {{ message.dlp.summary }}</p>
+        </article>
+        {% else %}
+        <div class="empty-block">{{ t("No messages yet") }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <!-- Collapsible Risk Queue inside feed -->
+    <div class="incidents-panel panel-glass" style="margin-top: 16px;">
+      <div class="panel-toolbar slim">
+        <div>
+          <p class="section-kicker">{{ t("Incidents") }}</p>
+          <h3>{{ t("Risk Queue") }}</h3>
+        </div>
+      </div>
+      <div id="incident-feed" class="feed-list flex-scroll">
+        {% for incident in incidents %}
+        <article class="feed-card severity-{{ incident.severity|lower }}">
+          <div class="feed-card-top">
+            <strong>{{ incident.type }}</strong>
+            <span>{{ incident.severity }}</span>
+          </div>
+          <p>{{ incident.summary }}</p>
+        </article>
+        {% else %}
+        <div class="empty-block" style="padding: 12px;">{{ t("No incidents") }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- COL 3: Detail Column -->
+  <section class="detail-column stagger-3">
+    
+    <div class="compose-bar">
+      <button class="primary-button" onclick="document.querySelector('.compose-panel').style.display='block'; document.querySelector('.reading-panel').style.display='none';">{{ t("New Message") }}</button>
+      <button class="secondary-button" onclick="document.querySelector('.reading-panel').style.display='block'; document.querySelector('.compose-panel').style.display='none';">{{ t("View Details") }}</button>
+    </div>
+
+    <div class="panel panel-glass reading-panel" style="flex:1; display:flex; flex-direction:column;">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Reading Pane") }}</p>
+          <h2>{{ t("Message Details") }}</h2>
+        </div>
+      </div>
+      <div class="compose-actions" style="margin-bottom:16px;">
+        <button class="secondary-button" id="move-inbox" type="button">{{ t("Move to Inbox") }}</button>
+        <button class="secondary-button" id="move-quarantine" type="button">{{ t("Quarantine") }}</button>
+      </div>
+      <div id="message-detail" class="result-panel empty-block" style="flex:1;">{{ t("Select a message to view details") }}</div>
+    </div>
+
+    <!-- Hidden by default, toggled via JS -->
+    <div class="panel panel-glass compose-panel" style="display: none; flex:1; flex-direction:column;">
+      <div class="panel-toolbar">
+        <div>
+          <p class="section-kicker">{{ t("Composer") }}</p>
+          <h2>{{ t("Send Protected Mail") }}</h2>
+        </div>
+      </div>
+      <form id="compose-form" class="compose-grid" style="flex:1;">
+        <label>
+          {{ t("From") }}
+          <select name="sender">
+            {% for account in accounts %}
+            <option value="{{ account.email }}">{{ account.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          {{ t("To") }}
+          <input type="email" name="recipient" placeholder="recipient@company.com" required>
+        </label>
+        <label class="span-2">
+          {{ t("Subject") }}
+          <input type="text" name="subject" placeholder="{{ t('Email subject') }}" required>
+        </label>
+        <label class="span-2" style="flex:1; display:flex; flex-direction:column;">
+          {{ t("Message") }}
+          <textarea style="flex:1; resize:none;" name="body" placeholder="{{ t('Compose your message...') }}"></textarea>
+        </label>
+        <div class="glass-accordion span-2" style="margin-top: 12px; margin-bottom: 12px;">
+          <details>
+            <summary>{{ t("Advanced Attachments") }}</summary>
+            <div class="acc-content">
+              <label>
+                {{ t("Upload Files for Analysis") }}
+                <input type="file" name="attachments" multiple style="margin-top:8px;">
+              </label>
+            </div>
+          </details>
+        </div>
+        <div class="compose-actions span-2">
+          <button class="secondary-button" id="scan-button" type="button">{{ t("Scan") }}</button>
+          <button class="primary-button" type="submit">{{ t("Send") }}</button>
+        </div>
+      </form>
+      <div id="scan-result" class="result-panel empty-block" style="margin-top:16px;">{{ t("Scan results will appear here") }}</div>
+    </div>
+
+  </section>
+  <div id="jobs-feed" hidden></div>
+  <div id="job-detail" hidden></div>
+  <div id="attachment-feed" hidden></div>
+  <div id="attachment-detail" hidden></div>
+</main>
+{% endblock %}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="{{ current_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t("SecureMail Enterprise - Create Account") }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="space-background">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="login-shell">
+    <header class="login-header">
+      <a class="brand" href="/">
+        <div class="brand-mark"><img src="{{ url_for('static', filename='logo-mark.svg') }}" alt="SecureMail logo"></div>
+        <div class="brand-copy">
+          <strong>SecureMail</strong>
+          <span>{{ t("Enterprise Email Protection") }}</span>
+        </div>
+      </a>
+      <div class="login-toolbar">
+        <select class="language-select" aria-label="Language" onchange="window.location.href=this.value">
+          <option value="/language/en?next=/register"{% if current_language == 'en' %} selected{% endif %}>EN</option>
+          <option value="/language/ru?next=/register"{% if current_language == 'ru' %} selected{% endif %}>RU</option>
+          <option value="/language/kk?next=/register"{% if current_language == 'kk' %} selected{% endif %}>KZ</option>
+        </select>
+        <button class="theme-toggle icon-toggle" type="button" aria-label="{{ t('Light theme') }}" title="{{ t('Light theme') }}" data-theme-toggle data-light-label="{{ t('Light theme') }}" data-dark-label="{{ t('Dark theme') }}">{{ t("Light theme") }}</button>
+      </div>
+    </header>
+    <div class="login-content">
+      <div class="login-card">
+        <h1>{{ t("Create Account") }}</h1>
+        <p>{{ t("Set up your SecureMail account") }}</p>
+        
+        {% if error %}
+        <div class="login-error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="post" class="login-form">
+          <label>
+            {{ t("Full Name") }}
+            <input type="text" name="name" placeholder="John Doe" required>
+          </label>
+          <label>
+            {{ t("Email Address") }}
+            <input type="email" name="email" placeholder="your@company.com" required>
+          </label>
+          <label>
+            {{ t("Department") }}
+            <input type="text" name="department" placeholder="Engineering" required>
+          </label>
+          <label>
+            {{ t("Job Title") }}
+            <input type="text" name="title" placeholder="Senior Developer" required>
+          </label>
+          <label>
+            {{ t("Password") }}
+            <input type="password" name="password" placeholder="{{ t('Minimum 8 characters') }}" required>
+          </label>
+          <button type="submit" class="primary-button">{{ t("Create Account") }}</button>
+        </form>
+        
+        <div class="login-footer">
+          {{ t("Already have an account?") }} <a href="/login">{{ t("Sign In") }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureMail AI-DLP Architecture A4</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --paper: #ffffff;
+      --line: #d4dbe6;
+      --shadow: 0 28px 60px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at top left, rgba(29, 78, 216, 0.08), transparent 20%),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 22%),
+        var(--bg);
+      font-family: "Segoe UI", Arial, sans-serif;
+      padding: 24px;
+    }
+
+    .sheet {
+      width: min(96vw, 1400px);
+      aspect-ratio: 297 / 210;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sheet img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: white;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+
+      body {
+        background: white;
+        padding: 0;
+      }
+
+      .sheet {
+        width: 100vw;
+        height: 100vh;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <img src="./a4_landscape_architecture.svg" alt="SecureMail AI-DLP architecture A4 landscape diagram" />
+  </div>
+</body>
+</html>

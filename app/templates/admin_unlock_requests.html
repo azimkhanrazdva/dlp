@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="about-page" data-page="admin-unlock-requests">
+  <section class="hero-strip panel">
+    <div>
+      <p class="section-kicker">{{ t("Admin section") }}</p>
+      <h1>{{ t("Unlock request review") }}</h1>
+      <p class="muted">Review user explanations, attached evidence, and decide whether the account should be approved or kept restricted.</p>
+    </div>
+    <div class="hero-stats">
+      <article class="hero-stat"><span>{{ t("Total requests") }}</span><strong>{{ requests|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Open requests") }}</span><strong>{{ requests|selectattr("status", "equalto", "open")|list|length }}</strong></article>
+      <article class="hero-stat"><span>{{ t("Restricted accounts") }}</span><strong>{{ stats.accounts_restricted }}</strong></article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-toolbar">
+      <div>
+        <p class="section-kicker">{{ t("Case queue") }}</p>
+        <h2>{{ t("Submitted unblock requests") }}</h2>
+      </div>
+    </div>
+    <div class="feed-list" id="unlock-request-feed">
+      {% for item in requests %}
+      <article class="feed-card request-card request-{{ item.status }}">
+        <div class="feed-card-top">
+          <strong>#{{ item.id }} {{ item.requester_name }}</strong>
+          <span class="request-state request-{{ item.status }}">{{ item.status }}</span>
+        </div>
+          <p><strong>{{ t("Email:") }}</strong> {{ item.email }}</p>
+        <p>{{ item.reason }}</p>
+        {% if item.attachment_name %}
+        <p class="muted">Attachment: {{ item.attachment_name }}</p>
+        {% endif %}
+        {% if item.admin_comment %}
+        <p class="muted">Admin comment: {{ item.admin_comment }}</p>
+        {% endif %}
+        <div class="feed-actions" style="margin-top: 12px;">
+          <button class="table-action" type="button" data-unlock-request-id="{{ item.id }}" data-unlock-request-status="approved">{{ t("Approve") }}</button>
+          <button class="table-action" type="button" data-unlock-request-id="{{ item.id }}" data-unlock-request-status="reviewed">{{ t("Mark reviewed") }}</button>
+          <button class="table-action danger" type="button" data-unlock-request-id="{{ item.id }}" data-unlock-request-status="rejected">{{ t("Reject") }}</button>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-block">{{ t("No unlock requests found.") }}</div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

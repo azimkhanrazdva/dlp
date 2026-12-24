@@ -1,0 +1,7 @@
+{
+  "serverUrl": "http://127.0.0.1:5000",
+  "actorEmail": "analyst@example.test",
+  "agentId": "DESKTOP-REPLACE:sen",
+  "agentKey": "PASTE_AGENT_KEY_HERE",
+  "platformLabel": "Browser Guard"
+}

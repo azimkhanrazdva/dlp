@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="mail-app" data-page="about" style="align-items: center; justify-content: flex-start; overflow-y: auto; display: flex; flex-direction: column; padding: var(--spacing-2xl); gap: 48px;">
+  
+  <style>
+    /* Scoped Animations & Custom UI */
+    .about-container {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stagger-1 { animation: fadeIn 0.8s ease-out 0.2s both; }
+    .stagger-2 { animation: fadeIn 0.8s ease-out 0.4s both; }
+    .stagger-3 { animation: fadeIn 0.8s ease-out 0.6s both; }
+    
+    .about-section-title {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 24px;
+      color: var(--color-text);
+      font-weight: 600;
+    }
+    
+    /* Stats Bars Animation */
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      box-shadow: 0 0 12px var(--color-primary);
+      width: 0; /* Starting for animation */
+      transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    
+    /* Accordion Styles */
+    .glass-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .glass-accordion details {
+      background: rgba(20, 15, 45, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    body.light-theme .glass-accordion details {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+    .glass-accordion summary {
+      padding: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--color-primary);
+      list-style: none; /* remove default arrow */
+      position: relative;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .glass-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+    .glass-accordion summary::after {
+      content: '+';
+      font-size: 20px;
+      color: var(--color-text-secondary);
+      transition: transform 0.3s ease;
+    }
+    .glass-accordion details[open] summary::after {
+      transform: rotate(45deg);
+    }
+    .glass-accordion .acc-content {
+      padding: 0 20px 20px 20px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      font-size: 14px;
+      animation: slideDown 0.3s ease-out;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tab Slider Styles */
+    .tab-slider-container {
+      background: rgba(20, 15, 45, 0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    body.light-theme .tab-slider-container {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+    }
+    
+    .tabs-header {
+      display: flex;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 6px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    body.light-theme .tabs-header {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+    .tab-btn.active {
+      color: #fff;
+    }
+    body.light-theme .tab-btn.active {
+      color: var(--color-primary-dark);
+    }
+    
+    .tab-content-panel {
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .tab-content-panel.active {
+      display: block;
+    }
+
+    /* Custom styles layout */
+    .glow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 32px;
+    }
+    .stat-row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .stat-label { width: 80px; font-size: 11px; font-weight: 600; color: var(--color-text-tertiary); }
+    .stat-bar-track { flex: 1; height: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 4px; overflow: hidden; }
+    .stat-value { width: 40px; font-size: 13px; font-weight: 700; color: var(--color-text); text-align: right; }
+    body.light-theme .stat-bar-track { background: rgba(0, 0, 0, 0.05); }
+  </style>
+
+  <div class="about-container">
+    
+    <!-- Hero Section -->
+    <section class="panel-glass stagger-1" style="border: 1px solid rgba(255, 255, 255, 0.15);">
+      <div style="max-width: 900px; text-align: center; margin: 0 auto; padding: 32px 16px;">
+        <p class="section-kicker" style="font-size: 14px; color: var(--color-primary); letter-spacing: 3px; animation: fadeIn 1s ease-out;">{{ t("SecureMail AI-DLP Architecture") }}</p>
+        <h1 style="font-size: 42px; font-weight: 700; margin-bottom: 24px; background: linear-gradient(135deg, #fff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          {{ t("Unprecedented Visibility. Uncompromising Security.") }}
+        </h1>
+        <p style="font-size: 18px; line-height: 1.6; color: var(--color-text-secondary); margin-bottom: 32px;">
+          {{ t("A fully integrated, multi-vector data leakage prevention engine. Click through the tabs below to explore our core ML technologies, or view the AI tree to understand the data lifecycle.") }}
+        </p>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+          <a class="primary-button" href="/" style="font-size: 16px; padding: 12px 24px;">{{ t("Open Mailbox") }}</a>
+          <a class="secondary-button" href="/admin" style="font-size: 16px; padding: 12px 24px;">{{ t("Admin Console") }}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Slider (Interactive Dives) -->
+    <section class="tab-slider-container stagger-2">
+      <div class="tabs-header" id="about-tabs">
+        <div class="tab-btn active" data-target="tab-ml">🧠 Deep ML Core</div>
+        <div class="tab-btn" data-target="tab-endpoint">🛡️ Endpoint OS Agents</div>
+        <div class="tab-btn" data-target="tab-govern">⚖️ Zero-Trust Audit</div>
+      </div>
+
+      <!-- Tab 1 -->
+      <div id="tab-ml" class="tab-content-panel active">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 22px;">State-of-the-art Natural Language Processing</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 16px;">
+          Rather than relying solely on simple keywords, SecureMail utilizes fine-tuned BERT models to understand the semantic context of conversations. The model doesn't just read words, it understands intent.
+        </p>
+        <p style="color: var(--color-text-secondary); line-height: 1.6;">
+          <strong>Hidden Context Analysis:</strong> Even if a user attempts to disguise a financial leak by saying "Here is the spreadsheet for the baker's dozen", the AI calculates the contextual vector against known PII/financial datasets to trigger an alert.
+        </p>
+      </div>
+
+      <!-- Tab 2 -->
+      <div id="tab-endpoint" class="tab-content-panel">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 22px;">Hardware & OS Level Protections</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 16px;">
+          Web-only DLPs fail at the hardware boundary. SecureMail bridges this gap with lightweight OS-level agents that intercept system calls in real-time.
+        </p>
+        <p style="color: var(--color-text-secondary); line-height: 1.6;">
+          <strong>Vector Controls:</strong> When a user copies sensitive text to their clipboard, or plugs in an unauthorized USB drive, the local Windows Agent communicates directly via encrypted WebSocket to instantly block the action locally, before the payload ever reaches the network.
+        </p>
+      </div>
+
+      <!-- Tab 3 -->
+      <div id="tab-govern" class="tab-content-panel">
+        <h3 style="color: var(--color-primary); margin-bottom: 16px; font-size: 22px;">Forensic Audit Engine</h3>
+        <p style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 16px;">
+          Every outgoing payload is treated securely. High-risk artifacts log an 'Incident' directly to the SOC queue, preserving a cryptographically secure audit trail.
+        </p>
+        <p style="color: var(--color-text-secondary); line-height: 1.6;">
+          <strong>Governance Workflow:</strong> Once blocked, a message enters a quarantine lifecycle. The sender can request unlock authorization, generating a request that is tracked across the SQLite/PostgreSQL layer to ensure compliance with strict regional data sovereignty laws.
+        </p>
+      </div>
+    </section>
+
+    <!-- Compact Interactive Accordion & Stats -->
+    <section class="glow-grid stagger-3">
+      
+      <!-- Metrics Card -->
+      <div class="panel-glass">
+        <h3 style="margin-bottom: 24px; color: var(--color-primary); font-size: 20px;">Model Precision (F1 Score)</h3>
+        <div class="stats-bars">
+          <div class="stat-row"><span class="stat-label">CRITICAL</span><div class="stat-bar-track"><div class="stat-bar-fill" data-width="99%" style="background: linear-gradient(90deg, #be123c, #f43f5e);"></div></div><span class="stat-value">0.99</span></div>
+          <div class="stat-row"><span class="stat-label">HIGH</span><div class="stat-bar-track"><div class="stat-bar-fill" data-width="95%" style="background: linear-gradient(90deg, #c2410c, #f97316);"></div></div><span class="stat-value">0.95</span></div>
+          <div class="stat-row"><span class="stat-label">MEDIUM</span><div class="stat-bar-track"><div class="stat-bar-fill" data-width="89%" style="background: linear-gradient(90deg, #b45309, #f59e0b);"></div></div><span class="stat-value">0.89</span></div>
+          <div class="stat-row"><span class="stat-label">LOW</span><div class="stat-bar-track"><div class="stat-bar-fill" data-width="94%" style="background: linear-gradient(90deg, #1d4ed8, #3b82f6);"></div></div><span class="stat-value">0.94</span></div>
+          <div class="stat-row"><span class="stat-label">SAFE</span><div class="stat-bar-track"><div class="stat-bar-fill" data-width="96%" style="background: linear-gradient(90deg, #047857, #10b981);"></div></div><span class="stat-value">0.96</span></div>
+        </div>
+      </div>
+
+      <!-- Compact FAQ Accordion -->
+      <div class="glass-accordion">
+        <h3 style="margin-bottom: 12px; font-size: 20px; color: var(--color-text);">Technical Deep Dives</h3>
+        
+        <details>
+          <summary>Multilingual OCR Extractor</summary>
+          <div class="acc-content">
+            Data is rarely just text. The internal pipeline recursively extracts zip archives, strips Word/Excel metadata, and processes OCR on screenshots (images/PDFs) to ensure nothing is missed across 3 supported languages (EN, RU, KZ).
+          </div>
+        </details>
+
+        <details>
+          <summary>Event-Driven Message Queue</summary>
+          <div class="acc-content">
+            Scan jobs run asynchronously. When a user sends a large attachment bundle, the UI does not block. A background Python thread processes the data while a WebSocket informs the client live.
+          </div>
+        </details>
+
+        <details>
+          <summary>Dynamic Endpoint Enrollment</summary>
+          <div class="acc-content">
+            Agent instances register themselves using cryptographic handshakes (HMAC SHA-256). The console can dynamically push Policy changes straight to end-user machines instantly.
+          </div>
+        </details>
+      </div>
+
+    </section>
+
+    <!-- AI Visualization Tree (Preserved & Animated) -->
+    <section class="panel-glass stagger-3" style="padding: 48px 32px; position: relative;">
+      <h2 class="about-section-title">The Cognitive Engine Pipeline</h2>
+      <p style="text-align: center; color: var(--color-text-tertiary); max-width: 600px; margin: -16px auto 48px auto;">
+        Real-time semantic analysis combined with deterministic rules ensures zero-day data leak prevention.
+      </p>
+
+      <div class="ai-tree-wrapper">
+        <!-- Ingestion Layer -->
+        <div class="ai-layer">
+          <div class="ai-layer-label">1. Data Ingestion Vector</div>
+          <div class="ai-nodes">
+            <div class="ai-node">Email Stream<span>SMTP & Exchange</span></div>
+            <div class="ai-node">Endpoint Telemetry<span>USB & Print</span></div>
+            <div class="ai-node">Clipboard/Files<span>OS Watchers</span></div>
+          </div>
+        </div>
+
+        <div class="ai-connector-vertical"><div class="pulse-line down"></div></div>
+
+        <!-- Processing Layer -->
+        <div class="ai-layer">
+          <div class="ai-layer-label">2. Preprocessing & Extraction</div>
+          <div class="ai-nodes single">
+            <div class="ai-node processing-node" style="min-width: 350px;">Text Normalization &amp; OCR<br><span>Extracting text from images, PDFs, and archives</span></div>
+          </div>
+        </div>
+
+        <div class="ai-connector-vertical"><div class="pulse-line down"></div></div>
+
+        <!-- Deep Learning Layer -->
+        <div class="ai-layer">
+          <div class="ai-layer-label">3. Core Inference</div>
+          <div class="ai-nodes">
+            <div class="ai-node bert-node">Multilingual BERT Classifier<br><span>Semantic context understanding</span></div>
+            <div class="ai-node rule-node">Deterministic Indicator Rules<br><span>RegEx, Hashes & Metadata</span></div>
+          </div>
+        </div>
+
+        <div class="ai-connector-vertical"><div class="pulse-line down"></div></div>
+
+        <!-- Decision Layer -->
+        <div class="ai-layer">
+          <div class="ai-layer-label">4. Unified Policy Enforcement</div>
+          <div class="ai-nodes">
+            <div class="ai-node action-blocked">Critical Threat<br><span>Drop & Lock Account</span></div>
+            <div class="ai-node action-review">Medium Threat<br><span>Hold for SOC Review</span></div>
+            <div class="ai-node action-safe">Safe Content<br><span>Allow Delivery</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Trigger stat bar animation
+      setTimeout(() => {
+        document.querySelectorAll('.stat-bar-fill').forEach(bar => {
+          bar.style.width = bar.getAttribute('data-width');
+        });
+      }, 500);
+
+      // Tabs Logic
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-content-panel');
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          
+          // Add active class to clicked tab and corresponding panel
+          tab.classList.add('active');
+          const target = tab.getAttribute('data-target');
+          document.getElementById(target).classList.add('active');
+          
+          // Simple visual slider effect via background color in active class (handled in css)
+        });
+      });
+    });
+  </script>
+</main>
+{% endblock %}
